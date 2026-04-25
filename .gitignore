@@ -6,13 +6,11 @@ __pycache__/
 *.pyd
 .python-version
 .DS_Store
-go.txt
 
 # Manhwa content - never commit
-series-x/
-*.cbz
-*.zip
-*.rar
+Manwhas/
+cache/
+docs/
 
 # Temp & logs (we don't want these in Git)
 TempExtract/
