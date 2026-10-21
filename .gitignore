@@ -43,3 +43,7 @@ models/janai_dl/
 # Inputs (the CBZ library and every dataset built from it) and generated results: never commit
 /data/
 /outputs/
+
+# pip install -e . (pyproject.toml)
+*.egg-info/
+/build/

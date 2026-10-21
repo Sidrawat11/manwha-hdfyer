@@ -1,0 +1,15 @@
+# Makes the hdfyer package installable in place (pip install -e .), e.g. from the HDFyer-Mobile project.
+# No dependencies are declared: the main venv installs them from requirements.txt (torch from the CUDA index first),
+# and other projects bring the torch build they need.
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hdfyer"
+version = "0.1.0"
+description = "HDFyer: native 2x upscaling of manhwa chapters (CBZ to CBZ)"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["hdfyer*"]
