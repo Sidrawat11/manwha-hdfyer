@@ -1,14 +1,12 @@
-"""cloud: the pure parts of the teacher upscale job (experiments/cloud/teacher_jobs.py, upscale_teacher.py).
+"""cloud: the pure parts of the teacher upscale job (experiments/cloud/teacher_jobs.py, upscale_teacher.py) and the
+vast.py shim over vastrun.
 
 Path layout, what is left to do or fetch after an interruption, the size estimate and the caps. No network.
 """
 
 import json
-import os
-import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 from pathlib import Path
 
@@ -82,150 +80,35 @@ def checks() -> list[tuple[str, bool]]:
     checks.append(("progress: bar and times render", tj.bar(1, 4, 8) == "[##------]  25.0%" and tj.fmt_s(3725) == "1:02:05"
                    and tj.fmt_s(65) == "01:05" and tj.fmt_s(None) == "--:--" and tj.fmt_bytes(6.1e9) == "6.1 GB"))
 
+    # The Vast helpers moved to vastrun (their own tests live there); experiments/cloud/vast.py re-exports them.
     import vast
-    script = vast.probe_script()
-    order = [script.find(c) for c in ("bash -lc python", "bash -lc python3", "/opt/conda/bin/python", "/opt/venv/bin/python",
-                                      "/usr/local/bin/python", "which -a python3")]
-    checks.append(("probe: tries a login shell first, then /opt/conda, /opt/venv, /usr/local, then every python3 on PATH",
-                   all(k >= 0 for k in order) and order == sorted(order)))
-    checks.append(("probe: one bash -c script that imports torch and checks CUDA, failing when nothing qualifies",
-                   script.startswith("bash -c '") and "torch.cuda.is_available()" in script and script.endswith("exit 1'")))
-    checks.append(("probe: the parse takes the PYPROBE line of an interpreter with CUDA",
-                   vast.parse_probe("PYTRIED /usr/bin/python3: ModuleNotFoundError\nPYPROBE /opt/conda/bin/python 2.10.0+cu128 True\n")
-                   == ("/opt/conda/bin/python", "2.10.0+cu128")))
-    checks.append(("probe: torch without CUDA, a relative path or no output is not an answer",
-                   vast.parse_probe("PYPROBE /usr/bin/python3 2.10.0 False") is None and vast.parse_probe("PYPROBE python 2.10.0 True") is None
-                   and vast.parse_probe("") is None))
-    checks.append(("probe: the command goes after the host with -n before it",
-                   vast.on_host(["ssh", "-p", "22", "root@h"], "x") == ["ssh", "-p", "22", "-n", "root@h", "x"]))
-
-    pip = vast.pip_command("/usr/bin/python", vast.BASE_PACKAGES)
-    checks.append(("install: pip runs with the probed interpreter, --no-deps and --break-system-packages (PEP 668 system Python)",
-                   pip.startswith("/usr/bin/python -m pip install -q --no-deps --break-system-packages ")))
-    checks.append(("install: spandrel 0.4.2 and the pieces it needs beyond the image; never torch, torchvision or numpy",
-                   pip.split("--break-system-packages ")[1].split() == ["spandrel==0.4.2", "einops", "safetensors", "typing_extensions",
-                                                                       "opencv-python-headless", "tqdm"]
+    import vastrun.vast
+    used = ("sh", "vast", "find_python", "install_packages", "pgrep_command", "start_detached", "write_cloud_info",
+            "BASE_PACKAGES", "DEFAULT_IMAGE", "on_host", "destroy", "rent", "wait_running", "wait_ssh", "ssh_command")
+    checks.append(("shim: every name exp16/cloud_run.py, exp17/cloud_bench.py and the teacher job use is still in vast",
+                   all(hasattr(vast, n) for n in used) and vast.find_python is vastrun.vast.find_python))
+    checks.append(("shim: this project's packages stay here; never torch, torchvision or numpy",
+                   vast.BASE_PACKAGES == ("spandrel==0.4.2", "einops", "safetensors", "typing_extensions", "opencv-python-headless", "tqdm")
                    and not any(p.split("=")[0] in ("torch", "torchvision", "numpy") for p in vast.BASE_PACKAGES)))
-    checks.append(("install: an interpreter path with a space is quoted", vast.pip_command("/opt/my py/python", ["tqdm"]).startswith("'/opt/my py/python' -m pip")))
-    after = vast.parse_check("Warning: x\nPYCHECK /usr/bin/python 2.10.0+cu128 True 0.25.0+cu128\n")
-    checks.append(("install: the re-check reads python, torch, CUDA and torchvision",
-                   after == {"python": "/usr/bin/python", "torch": "2.10.0+cu128", "cuda": True, "torchvision": "0.25.0+cu128"}))
-    checks.append(("install: same torch with CUDA passes", vast.install_problem("/usr/bin/python", "2.10.0+cu128", after) is None))
-    checks.append(("install: a changed torch version fails",
-                   "changed" in (vast.install_problem("/usr/bin/python", "2.9.1+cu128", after) or "")))
-    checks.append(("install: CUDA lost fails", "CUDA" in (vast.install_problem("/usr/bin/python", "2.10.0+cu128", {**after, "cuda": False}) or "")))
-    checks.append(("install: torchvision (or torch) not importing fails",
-                   vast.parse_check("ModuleNotFoundError: No module named 'torchvision'") is None
-                   and vast.install_problem("/usr/bin/python", "2.10.0+cu128", None) is not None))
-
-    with tempfile.TemporaryDirectory() as tmp:  # run the script for real against fake interpreters
-        tmp = Path(tmp)
-        fakes = {"notorch": "echo \"ModuleNotFoundError: No module named 'torch'\" >&2; exit 1",
-                 "nocuda": 'echo "PYPROBE $0 2.10.0 False"', "good": 'echo "PYPROBE $0 2.10.0+cu128 True"'}
-        for name, body in fakes.items():
-            (tmp / name).write_text("#!/bin/sh\n" + body + "\n"); (tmp / name).chmod(0o755)
-        old = vast.PY_LOGIN, vast.PY_PATHS
-        env = {**os.environ, "PATH": "/usr/bin:/bin"}
-        try:
-            vast.PY_LOGIN = ()
-            vast.PY_PATHS = (str(tmp / "missing"), str(tmp / "notorch"), str(tmp / "nocuda"), str(tmp / "good"))
-            r = subprocess.run(["sh", "-c", vast.probe_script()], capture_output=True, text=True, env=env)
-            tried = [l.split(":")[0] for l in r.stdout.splitlines() if l.startswith("PYTRIED")]
-            checks.append(("probe: skips a missing interpreter, one without torch and one without CUDA, picks the first good one",
-                           r.returncode == 0 and vast.parse_probe(r.stdout) == (str(tmp / "good"), "2.10.0+cu128")
-                           and tried == [f"PYTRIED {tmp / n}" for n in ("missing", "notorch", "nocuda")]))
-            vast.PY_PATHS = (str(tmp / "notorch"),)
-            r = subprocess.run(["sh", "-c", vast.probe_script()], capture_output=True, text=True, env=env)
-            checks.append(("probe: with no good interpreter it exits non-zero and says why each failed",
-                           r.returncode == 1 and vast.parse_probe(r.stdout) is None and f"PYTRIED {tmp / 'notorch'}: ModuleNotFoundError" in r.stdout))
-        finally:
-            vast.PY_LOGIN, vast.PY_PATHS = old
-
-        fake_ssh = tmp / "ssh"
-        # runs the command with bash, like root's login shell on the instance (dash would not show the && ... & hang)
-        fake_ssh.write_text('#!/bin/bash\nfor a; do last="$a"; done\nexec bash -c "$last"\n'); fake_ssh.chmod(0o755)
-        for name, torch_after in (("steady", "2.10.0+cu128"), ("swapped", "2.11.0+cu130")):
-            (tmp / name).write_text(f'#!/bin/sh\n[ "$1" = "-m" ] && {{ echo "$@" > {tmp}/{name}.pip; exit 0; }}\n'
-                                    f'echo "PYCHECK $0 {torch_after} True 0.25.0"\n'); (tmp / name).chmod(0o755)
-        got = vast.install_packages([str(fake_ssh), "host"], str(tmp / "steady"), "2.10.0+cu128", log=str(tmp / "pip.log"))
-        pip_args = (tmp / "steady.pip").read_text().split()
-        checks.append(("install: runs pip on the instance with --no-deps, then reports torch and torchvision",
-                       got == {"python": str(tmp / "steady"), "torch": "2.10.0+cu128", "cuda": True, "torchvision": "0.25.0"}
-                       and pip_args[:5] == ["-m", "pip", "install", "-q", "--no-deps"] and "spandrel==0.4.2" in pip_args))
-        try:
-            vast.install_packages([str(fake_ssh), "host"], str(tmp / "swapped"), "2.10.0+cu128", log=str(tmp / "pip.log")); msg = ""
-        except RuntimeError as e:
-            msg = str(e)
-        checks.append(("install: fails when pip changed torch", "torch changed from 2.10.0+cu128 to 2.11.0+cu130" in msg))
-
-        args = vast.ssh_args("root@h", 2222)
-        opts = [args[k + 1] for k, a in enumerate(args) if a == "-o"]
-        checks.append(("ssh: ConnectTimeout=10 and BatchMode=yes, no multiplexing on the plain command, host last",
-                       "ConnectTimeout=10" in opts and "BatchMode=yes" in opts and not any(o.startswith("Control") for o in opts)
-                       and args[-1] == "root@h" and args[args.index("-p") + 1] == "2222"))
-        muxed = vast.with_control(args, "/tmp/c-%C")
-        checks.append(("ssh: multiplexing options are added before the host", muxed[-1] == "root@h" and "ControlPath=/tmp/c-%C" in muxed
-                       and muxed[:len(args) - 1] == args[:-1]))
-        checks.append(("ssh: a failed attempt is explained by ssh's last stderr line",
-                       vast.ssh_failure(255, "Warning: x\nroot@h: Permission denied (publickey).\n") == "root@h: Permission denied (publickey)."
-                       and vast.ssh_failure(255, "") == "ssh exited with 255"))
-        checks.append(("--skip-machine: offers on skipped machines are dropped, ids as text or numbers",
-                       [o["id"] for o in vast.drop_machines([{"id": 1, "machine_id": 7}, {"id": 2, "machine_id": 8}, {"id": 3}], ["7"])] == [2, 3]))
-        hang = tmp / "ssh_hang"
-        hang.write_text(f'#!/bin/bash\nn=$(cat {tmp}/cnt 2>/dev/null || echo 0); echo $((n+1)) > {tmp}/cnt\n'
-                        f'[ "$n" -lt 2 ] && exec sleep 100\nexit 0\n'); hang.chmod(0o755)
-        fails, t = [], time.time()
-        try:
-            vast.wait_ssh([str(hang), "host"], tries=5, attempt_timeout=1, pause_s=0, on_fail=lambda k, why: fails.append((k, why))); came_up = True
-        except RuntimeError:
-            came_up = False
-        checks.append(("ssh: a hanging attempt is killed after its timeout and retried; the third attempt connects",
-                       came_up and fails == [(1, "no answer within 1 s"), (2, "no answer within 1 s")] and time.time() - t < 5
-                       and (tmp / "cnt").read_text().strip() == "3"))
-        denied = tmp / "ssh_denied"
-        denied.write_text('#!/bin/bash\necho "root@h: Permission denied (publickey)." >&2\nexit 255\n'); denied.chmod(0o755)
-        fails = []
-        try:
-            vast.wait_ssh([str(denied), "host"], tries=2, attempt_timeout=5, pause_s=0, on_fail=lambda k, why: fails.append(why)); msg = ""
-        except RuntimeError as e:
-            msg = str(e)
-        checks.append(("ssh: a host that never lets us in fails after the tries, saying why",
-                       fails == ["root@h: Permission denied (publickey)."] * 2 and "Permission denied (publickey)" in msg))
-
-        line = vast.detached_command("python w.py --a 1 > worker.log 2>&1", cwd="/workspace/m")
-        import shlex
-        checks.append(("launch: nothing but the setsid'd shell sits behind the `&` (no `a && b &` chain)",
-                       shlex.split(line) == ["setsid", "nohup", "bash", "-c", "cd /workspace/m && python w.py --a 1 > worker.log 2>&1",
-                                             ">", "/dev/null", "2>&1", "<", "/dev/null", "&"]))
-        checks.append(("launch: the liveness pgrep cannot match the shell running it",
-                       vast.pgrep_command("teacher_worker.py") == "pgrep -f '[t]eacher_worker.py'"))
-        tag = f"fake_worker_{os.getpid()}"
-        (tmp / f"{tag}.sh").write_text("sleep 120\n")
-        (tmp / "progress.json").write_text("{}")
-        ssh = [str(fake_ssh), "host"]
-        t = time.time()
-        vast.start_detached(ssh, f"bash {tag}.sh > worker.log 2>&1", f"{tag}.sh", cwd=str(tmp), before=f"rm -f {tmp}/progress.json")
-        took = time.time() - t
-        alive = subprocess.run(["pgrep", "-f", f"{tag}.sh"], capture_output=True).returncode == 0
-        subprocess.run(["pkill", "-f", f"{tag}.sh"])
-        checks.append(("launch: a worker that runs 120 s starts detached, is seen alive, and the call returns in under 5 s",
-                       took < 5 and alive and not (tmp / "progress.json").exists()))
-        (tmp / f"{tag}_old.sh").write_text("sleep 120\n")
-        try:  # the form that hung the full run: the && chain behind the & keeps ssh's stdout open
-            subprocess.run(ssh[:-1] + ["-n", ssh[-1], f"rm -f {tmp}/x && setsid bash -c 'bash {tmp}/{tag}_old.sh' > /dev/null 2>&1 < /dev/null &"],
-                           capture_output=True, timeout=3); hung = False
-        except subprocess.TimeoutExpired:
-            hung = True
-        subprocess.run(["pkill", "-f", f"{tag}_old.sh"])
-        checks.append(("launch: (the test's own check) the old `rm && setsid ... &` form does hang in the stand-in ssh", hung))
-        (tmp / "dead.log").write_text("Traceback: boom\n")
-        t = time.time()
-        try:
-            vast.start_detached(ssh, "true", f"{tag}_never", cwd=str(tmp), log=str(tmp / "dead.log"), wait_s=1); msg = ""
-        except RuntimeError as e:
-            msg = str(e)
-        checks.append(("launch: a worker that is not running after the wait fails with its log",
-                       "is not running" in msg and "Traceback: boom" in msg and time.time() - t < 5))
+    seen = {}
+    orig = vastrun.vast.install_packages
+    vastrun.vast.install_packages = lambda ssh, py, tv, packages, log, timeout: seen.update(packages=packages, log=log)
+    try:
+        vast.install_packages(["ssh", "h"], "/usr/bin/python", "2.10.0+cu128")
+    finally:
+        vastrun.vast.install_packages = orig
+    checks.append(("shim: install_packages without packages installs BASE_PACKAGES, logging under /workspace/m (exp16's call)",
+                   seen == {"packages": vast.BASE_PACKAGES, "log": "/workspace/m/pip.log"}))
+    job = ut.TeacherJob([{"src": "exams/A/test.cbz", "entry": "000.png", "out": "exams/A/000.png"}], "auto")
+    checks.append(("job: the teacher job runs teacher_worker.py from /workspace/m with the probed interpreter, fetching PNGs",
+                   job.command("/opt/my py/python", ["exams/A/000.png"]).startswith("PYTHONUNBUFFERED=1 '/opt/my py/python' code/teacher_worker.py --jobs jobs.json")
+                   and job.remote_dir == "/workspace/m" and job.fetch == ("*.png",) and job.packages == vast.BASE_PACKAGES
+                   and job.unit == "pages" and job.work_phase == "upscale"))
+    checks.append(("job: the live view says what the worker is doing",
+                   job.describe(None) == "Loading UltraSharp on the server…"
+                   and job.describe({"phase": "upscaling", "done": 3, "total": 10}) == "Upscaling page 4/10 with UltraSharp"
+                   and job.describe({"phase": "checking batching", "done": 0, "total": 10}) == "Upscaling page 1/10 checking strip batching on"
+                   and job.describe({"phase": "finished", "done": 10, "total": 10}) == "Upscaling done"))
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
