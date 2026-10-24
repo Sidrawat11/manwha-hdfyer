@@ -1,0 +1,17 @@
+{
+ "fake_quant_best": {
+  "ckpt": "ckpt_29772.pt",
+  "psnr_vs_r2_finished": 41.36190558425084
+ },
+ "pages": 30,
+ "hdfyer-2x-s-qatfin-qr": {
+  "psnr_vs_r2_finished": 40.09596182287962,
+  "worst": 36.14759503891071,
+  "gap_to_fake_quant_db": -1.2659437613712186
+ },
+ "hdfyer-2x-s-qatfin": {
+  "psnr_vs_r2_finished": 38.65137135713368,
+  "worst": 35.67623338661892,
+  "gap_to_fake_quant_db": -2.710534227117165
+ }
+}
