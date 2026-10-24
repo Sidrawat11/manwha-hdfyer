@@ -1,0 +1,33 @@
+{
+ "finish": "hdfyer.render.finish: sharpen(amount=1.0, radius=0.8) + cleanup_near_black(15)",
+ "desktop_production_1_thread": {
+  "pages": 40,
+  "page_ms_median": 255.3,
+  "page_ms_p90": 295.9,
+  "ms_per_2x_mpx": 17.8,
+  "page_2x_mpx_median": 14.11,
+  "desktop_strip_ms": 29.1,
+  "app_strip_ms": 21.8
+ },
+ "desktop_opencv_default_threads": {
+  "pages": 40,
+  "page_ms_median": 257.1,
+  "page_ms_p90": 300.2,
+  "ms_per_2x_mpx": 17.7,
+  "page_2x_mpx_median": 14.11,
+  "desktop_strip_ms": 29.0,
+  "app_strip_ms": 21.7
+ },
+ "cpu": 20,
+ "mobile_gpu_engine": {
+  "source": "HDFyer-Mobile outputs/phase0b/gpu_pages_results.json (Kotlin finish, 4 threads, Tab S10+)",
+  "backend": "GPU (OpenCL)",
+  "pages": 20,
+  "page_ms_median": 546.5,
+  "page_ms_max": 1195,
+  "ms_per_2x_mpx": 67.8,
+  "per_model_run_ms": 62.6,
+  "share_of_page_time": 0.25,
+  "upscale_ms_median": 2044.0
+ }
+}
