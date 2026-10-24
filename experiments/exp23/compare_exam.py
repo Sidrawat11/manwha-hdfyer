@@ -47,6 +47,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--new", default=str(ROOT / "outputs/exp23/pages/qatfin_int8_cpu"))
     ap.add_argument("--out", default=str(ROOT / "outputs/exp23"))
+    ap.add_argument("--exp22", default=str(EXP22), help="Exp 22 QAT INT8 pages (default: the shipped, freshly calibrated export)")
     a = ap.parse_args()
     out = Path(a.out); crops = out / "crops"; crops.mkdir(parents=True, exist_ok=True)
     pages = json.load(open(M4 / "pages.json"))
@@ -56,7 +57,7 @@ def main():
     for p in tqdm(pages, desc="exam pages", unit="page"):
         name, w, h = p["name"], p["width"], p["height"]
         load = lambda d: np.fromfile(Path(d) / f"{name}.pre.rgb", np.uint8).reshape(h * 2, w * 2, 3)
-        gpu = finish(load(M4 / "device/gpu")); e22 = finish(load(EXP22)); e23 = load(a.new)
+        gpu = finish(load(M4 / "device/gpu")); e22 = finish(load(a.exp22)); e23 = load(a.new)
         row = {"name": name, "style": name.split("_", 1)[0]}
         for k, (x, ref) in {"exp23_raw_vs_gpu_fin": (e23, gpu), "exp23_raw_vs_exp22_fin": (e23, e22),
                             "exp22_fin_vs_gpu_fin": (e22, gpu)}.items():
@@ -83,7 +84,7 @@ def main():
     for name in worst_pages:
         p = by_name[name]
         load = lambda d: np.fromfile(Path(d) / f"{name}.pre.rgb", np.uint8).reshape(p["height"] * 2, p["width"] * 2, 3)
-        gpu = finish(load(M4 / "device/gpu")); e22 = finish(load(EXP22)); e23 = load(a.new)
+        gpu = finish(load(M4 / "device/gpu")); e22 = finish(load(a.exp22)); e23 = load(a.new)
         for s, (y0, x0, _) in enumerate(worst_crops(gpu, e23), 1):
             c = lambda img: img[y0:y0 + 256, x0:x0 + 256]
             sep = np.full((278, 6, 3), 255, np.uint8)
