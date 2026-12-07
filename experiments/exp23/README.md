@@ -47,7 +47,7 @@ run), so there the finish's share of a page is larger still.
 ## Cloud run (not rented yet)
 
 ```bash
-cd .
+cd ManwhaHDFyer          # the repository root
 venv/bin/python experiments/exp23/qat_job.py --auto --gpus RTX_5090 --max-usd 3 --max-hours 4 --train-minutes 45
 ```
 

@@ -2,7 +2,7 @@
  "note": "Exp 21 bake-off pages: full pages, chosen by content measures then checked by eye; credit pages excluded. Paths are relative to data/teacher/ultrasharp-2x and data/student/hdfyer-2x-s-r2-raw.",
  "pages": [
   {
-   "page": "training-v3/L1/Chapter 81_bf09a4/011__002.png",
+   "page": "training-v3/L1/chapter_bf09a4/011__002.png",
    "set": "training-v3",
    "label": "L1",
    "content": [
@@ -17,7 +17,7 @@
    ]
   },
   {
-   "page": "training-v3/L1/Chapter 89_66dd51/010__002.png",
+   "page": "training-v3/L1/chapter_66dd51/010__002.png",
    "set": "training-v3",
    "label": "L1",
    "content": [
@@ -31,7 +31,7 @@
    ]
   },
   {
-   "page": "training-v3/L1/Chapter 95_19c596/011__001.png",
+   "page": "training-v3/L1/chapter_19c596/011__001.png",
    "set": "training-v3",
    "label": "L1",
    "content": [
@@ -45,7 +45,7 @@
    ]
   },
   {
-   "page": "training-v3/L2/series-x_Chapter 28_3f0a4d/003__002.png",
+   "page": "training-v3/L2/chapter_3f0a4d/003__002.png",
    "set": "training-v3",
    "label": "L2",
    "content": [
@@ -59,7 +59,7 @@
    ]
   },
   {
-   "page": "training-v3/L2/series-x_Chapter 120_502054/016__001.png",
+   "page": "training-v3/L2/chapter_502054/016__001.png",
    "set": "training-v3",
    "label": "L2",
    "content": [
@@ -74,7 +74,7 @@
    ]
   },
   {
-   "page": "training-v3/L2/series-x_Chapter 146_b91b56/016.png",
+   "page": "training-v3/L2/chapter_b91b56/016.png",
    "set": "training-v3",
    "label": "L2",
    "content": [
@@ -88,7 +88,7 @@
    ]
   },
   {
-   "page": "training-v3/L3/Chapter 101_1e4d21/012__003.png",
+   "page": "training-v3/L3/chapter_1e4d21/012__003.png",
    "set": "training-v3",
    "label": "L3",
    "content": [
@@ -102,7 +102,7 @@
    ]
   },
   {
-   "page": "training-v3/L3/Chapter 10_01c0d1/011__002.png",
+   "page": "training-v3/L3/chapter_01c0d1/011__002.png",
    "set": "training-v3",
    "label": "L3",
    "content": [
@@ -116,7 +116,7 @@
    ]
   },
   {
-   "page": "training-v3/L3/Chapter 123_a1683d/008__001.png",
+   "page": "training-v3/L3/chapter_a1683d/008__001.png",
    "set": "training-v3",
    "label": "L3",
    "content": [
@@ -282,5 +282,6 @@
     1697
    ]
   }
- ]
+ ],
+ "_note": "Training pages are listed by chapter hash only; series names are not published."
 }

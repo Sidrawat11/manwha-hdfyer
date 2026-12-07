@@ -1,9 +1,10 @@
+# Run from the repository root, with HDFyer-Mobile checked out next to it (../HDFyer-Mobile).
 import sys, glob, numpy as np, torch, cv2
-sys.path.insert(0, "../HDFyer-Mobile/bench"); sys.path.insert(0, "./experiments/exp23")
+sys.path.insert(0, "../HDFyer-Mobile/bench"); sys.path.insert(0, "experiments/exp23")
 import int8_pages as P, qat as Q
 dev = "cuda"
-st = torch.load("./outputs/exp23/cloud/qat_best.pt", map_location=dev)
-gm = Q.build_qat(Q.load_r2("./models/hdfyer/hdfyer-2x-s-r2.pth", dev)).to(dev)
+st = torch.load("outputs/exp23/cloud/qat_best.pt", map_location=dev)
+gm = Q.build_qat(Q.load_r2("models/hdfyer/hdfyer-2x-s-r2.pth", dev)).to(dev)
 gm.load_state_dict(st["folded_state"], strict=False)
 for n, (lo, hi) in st["act_ranges"].items():
     m = gm.get_submodule(n); m.lo.fill_(lo); m.hi.fill_(hi)
@@ -18,7 +19,7 @@ fqm = {w: FQ(w) for w in P.WIDTHS}
 i8 = {w: P.Model(f"../HDFyer-Mobile/outputs/models/hdfyer-2x-s-qatfin-qr_384x{w}_v2raw_int8.tflite") for w in P.WIDTHS}
 psnr = lambda a, b: float(10 * np.log10(255 ** 2 / np.mean((a.astype(np.float64) - b) ** 2)))
 rows = []
-for p in sorted(glob.glob("./outputs/exp23/bank/test/*_lr.png"))[:10]:
+for p in sorted(glob.glob("outputs/exp23/bank/test/*_lr.png"))[:10]:
     lr = cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2RGB); ref = cv2.cvtColor(cv2.imread(p.replace("_lr", "_ref")), cv2.COLOR_BGR2RGB)
     full = Q.upscale_page(gm, cv2.imread(p), dev)          # the training score's own path: full width, one window across
     a, b = P.upscale(fqm, lr), P.upscale(i8, lr)

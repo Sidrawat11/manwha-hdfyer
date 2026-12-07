@@ -11,7 +11,7 @@ import cv2
 SHOW = "outputs/exp12_strip_sweep/showcase"
 TPL = """<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Page {n}: reader app vs upscaler</title>
+<title>Page {n}: original vs upscaler</title>
 <style>
  :root{{color-scheme:dark}} body{{margin:0;background:#111;color:#ddd;font:15px system-ui,sans-serif}}
  header{{display:flex;gap:12px;align-items:center;padding:10px 14px;position:sticky;top:0;background:#111;z-index:3}}
@@ -23,19 +23,19 @@ TPL = """<!doctype html><html><head><meta charset="utf-8">
  .tag{{position:absolute;top:8px;padding:4px 8px;border-radius:6px;background:#000a;font-size:13px}}
  input[type=range]{{width:100%;margin:10px 0}}
 </style></head><body>
-<header><b>Page {n} &middot; left of the line: reader app &middot; right: upscaler</b><button id="flip">Show upscaler</button></header>
+<header><b>Page {n} &middot; left of the line: original &middot; right: upscaler</b><button id="flip">Show upscaler</button></header>
 <div class="wrap" id="wrap">
  <img id="after" src="data:image/jpeg;base64,{after}" alt="upscaler">
- <img id="before" src="data:image/jpeg;base64,{before}" alt="reader app">
+ <img id="before" src="data:image/jpeg;base64,{before}" alt="original">
  <div id="bar"></div>
- <span class="tag" style="left:8px">Reader app</span><span class="tag" style="right:8px">Upscaler</span>
+ <span class="tag" style="left:8px">Original</span><span class="tag" style="right:8px">Upscaler</span>
 </div>
 <input type="range" id="r" min="0" max="100" value="50" aria-label="Divider position">
 <script>
  const b=document.getElementById('before'),bar=document.getElementById('bar'),r=document.getElementById('r'),
        w=document.getElementById('wrap'),f=document.getElementById('flip');
  function set(p){{p=Math.max(0,Math.min(100,p));r.value=p;b.style.clipPath='inset(0 '+(100-p)+'% 0 0)';bar.style.left=p+'%';
-   f.textContent=p>50?'Show upscaler':'Show reader app';}}
+   f.textContent=p>50?'Show upscaler':'Show original';}}
  function at(e){{const x=(e.touches?e.touches[0].clientX:e.clientX),R=w.getBoundingClientRect();set((x-R.left)/R.width*100);}}
  let down=false; w.addEventListener('pointerdown',e=>{{down=true;at(e)}}); addEventListener('pointerup',()=>down=false);
  w.addEventListener('pointermove',e=>{{if(down)at(e)}}); r.addEventListener('input',()=>set(+r.value));

@@ -1,0 +1,71 @@
+# Decisions
+
+Changes made in December 2026 to bring this repository's public face up to date. Written for Parth Rawat, who reviews and
+pushes them.
+
+## Licence: MIT to Apache-2.0
+
+- **Who wrote the history?** Every commit is authored by Parth Rawat, under one of two addresses (85 under a personal address,
+  3 under the GitHub no-reply address). Three commits were made through the GitHub web interface, so their committer is
+  GitHub. 68 commits carry a `Co-Authored-By` trailer for an AI assistant (Claude). AI co-authorship counts as Parth Rawat's for
+  this purpose. No other human authored or co-authored a commit, so the relicensing went ahead.
+- **What changed**: `LICENSE` is now the Apache-2.0 text, `pyproject.toml` declares `Apache-2.0`, and the README says so.
+- **Earlier releases stay MIT.** Anything published while the repository said MIT can still be used under MIT.
+- **Model weights are not code.** They are CC BY-NC-SA 4.0 (see `models/hdfyer/README.md`) and were never covered by MIT
+  or Apache-2.0.
+
+## README
+
+- Rewritten for the project as it is now: the desktop pipeline, the distilled student, and a prominent link to the
+  on-device repository.
+- **Numbers**: only the approved figures from the on-device measurements, as in the model repository
+  (`Sidrawat11/hdfyer`, `DECISIONS.md` maps each one to its source file). The desktop speed timings, the speed and
+  quality charts, and the old "about 2 million parameters" (the unfolded training-time count) were taken out. The
+  charts are still in `assets/`, with their metadata stripped.
+- **Where pages come from**: "downloaded by reader apps" became "CBZ comic archives". The reader-app integration item
+  was removed from the roadmap.
+- **Credits**: 4x-UltraSharp and IllustrationJaNai V3 are credited with their authors, licences and official pages.
+  The model card gave IllustrationJaNai's licence as CC BY-NC 4.0. It now says CC BY-NC-SA 4.0, as Parth Rawat confirmed.
+  (The MangaJaNai repository's own `LICENSE` file reads CC BY-NC 4.0; Parth Rawat may want to double-check which applies to
+  the V3 release. Either way, the weights here are shared under the stricter CC BY-NC-SA 4.0.)
+- **Clone URL**: `https://github.com/Sidrawat11/manwha-hdfyer.git` matches the GitHub remote, so it was kept.
+- **GitHub description** (not part of the repository; Parth Rawat changes it): it still says "custom FP16 RRDBNet inference
+  engine", which describes the old Real-ESRGAN pipeline. Suggested replacement: "Desktop pipeline and training code
+  for HDFyer, a small distilled 2x upscaler for comic and webtoon pages (CBZ in, CBZ out, NVIDIA GPU). On-device
+  version: Sidrawat11/hdfyer". Command: `gh repo edit Sidrawat11/manwha-hdfyer --description "..."`.
+
+## Cleaned in the current tree
+
+| What | Where | Change |
+|---|---|---|
+| Series names in page paths | `experiments/exp21/pages.json` | Training pages listed by chapter hash only. |
+| Personal paths | `experiments/exp23/diag/*.py`, `experiments/exp23/README.md`, `experiments/run_exp06_split_vs_full.bat` | Relative paths; the diagnosis scripts run from the repository root with HDFyer-Mobile next to it. |
+| Words about where pages come from | `.gitignore`, `experiments/data/rebuild_datasets.py`, `experiments/exp21/README.md`, `experiments/make_compare.py` | Reworded ("CBZ comic archives", "credit pages", "original"). |
+| Image metadata | `assets/**/*.png` | PNG text chunks removed (they only named the plotting library). |
+| Local demo inputs | `.gitignore` | `lowres/` ignored. |
+
+## Found in history, not changed
+
+Rewriting history needs Parth Rawat's decision. Summary of what the full-history scan found (the scan prints where a hit is,
+never the matched term):
+
+- **Already public (pushed to `origin/main`)**:
+  - Two page images, `tests/og.png` (720 × 2400) and `tests/upscaled.png` (1440 × 4800), added in March 2026 and
+    removed in April 2026.
+  - Series names in older versions of `README.md` (example commands naming a chapter folder), `.gitignore`,
+    `mvp_upscaler.py` / `legacy/mvp_upscaler.py`, `experiments/exp01_tapestry.py` and `experiments/exp21/pages.json`.
+  - A personal path in `experiments/run_exp06_split_vs_full.bat`.
+  - Parth Rawat's personal e-mail address as the author of 85 commits.
+- **Local only (the 7 commits not yet pushed)**: personal paths in `experiments/exp23/diag/*.py` and
+  `experiments/exp23/README.md`, and one commit message with a personal path. Pushing these commits as they are would
+  publish those paths, even though the new commit removes them from the tree.
+- **Recommendation**: rewrite history before the next push (for example with `git filter-repo`: drop the two images,
+  replace the series names and paths, optionally map the author e-mail to the no-reply address), then force-push. A
+  rewrite cannot remove copies already cloned or cached, but it stops the repository itself from serving them.
+
+## GPL check
+
+The tracked files were compared line by line with MangaJaNaiGUI, MangaJaNaiCLI and MangaJaNaiTRT (GPL-3.0). The only
+shared lines are TensorRT API idioms of one or two lines (`builder.create_builder_config()`,
+`builder.build_serialized_network(network, config)`, `config.add_optimization_profile(profile)`) in
+`hdfyer/digest/trt.py` and `experiments/exp19/`. That is the API used as documented, not copied code.

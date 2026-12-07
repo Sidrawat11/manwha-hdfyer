@@ -1,9 +1,10 @@
+# Run from the repository root, with HDFyer-Mobile checked out next to it (../HDFyer-Mobile).
 import sys, numpy as np, torch
-sys.path.insert(0, "./experiments/exp23")
+sys.path.insert(0, "experiments/exp23")
 import qat as Q
 from ai_edge_litert.interpreter import Interpreter, OpResolverType
-st = torch.load("./outputs/exp23/cloud/qat_best.pt", map_location="cpu")
-gm = Q.build_qat(Q.load_r2("./models/hdfyer/hdfyer-2x-s-r2.pth", "cpu")); gm.load_state_dict(st["folded_state"], strict=False)
+st = torch.load("outputs/exp23/cloud/qat_best.pt", map_location="cpu")
+gm = Q.build_qat(Q.load_r2("models/hdfyer/hdfyer-2x-s-r2.pth", "cpu")); gm.load_state_dict(st["folded_state"], strict=False)
 convs = [gm.get_submodule(n.target) for n in gm.graph.nodes if n.op == "call_module" and type(gm.get_submodule(n.target)).__name__ == "QConv"]
 it = Interpreter(model_path="../HDFyer-Mobile/outputs/models/hdfyer-2x-s-qatfin-qr_384x720_v2raw_int8.tflite",
                  experimental_op_resolver_type=OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES)

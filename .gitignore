@@ -47,3 +47,6 @@ models/janai_dl/
 # pip install -e . (pyproject.toml)
 *.egg-info/
 /build/
+
+# Low-resolution demo inputs (third-party images, kept local)
+lowres/

@@ -8,7 +8,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hdfyer"
 version = "0.1.0"
-description = "HDFyer: native 2x upscaling of manhwa chapters (CBZ to CBZ)"
+description = "HDFyer: native 2x upscaling of comic and webtoon chapters (CBZ to CBZ)"
+license = "Apache-2.0"
 requires-python = ">=3.10"
 
 [tool.setuptools.packages.find]

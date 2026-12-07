@@ -1,12 +1,13 @@
+# Run from the repository root, with HDFyer-Mobile checked out next to it (../HDFyer-Mobile).
 import sys, numpy as np, cv2, glob
 sys.path.insert(0, "../HDFyer-Mobile/export")
 import qat_ranges as R
 from ai_edge_litert.interpreter import Interpreter, OpResolverType
-ck = "./outputs/exp23/cloud/qat_best.pt"
+ck = "outputs/exp23/cloud/qat_best.pt"
 fp32 = "../HDFyer-Mobile/outputs/models/hdfyer-2x-s-qatfin_384x720_v2raw_fp32.tflite"
 i8p = "../HDFyer-Mobile/outputs/models/hdfyer-2x-s-qatfin-qr_384x720_v2raw_int8.tflite"
 _, rows = R.calibration_from_qat(fp32, ck)
-lr = cv2.cvtColor(cv2.imread(sorted(glob.glob("./outputs/exp23/bank/test/*_lr.png"))[0]), cv2.COLOR_BGR2RGB)
+lr = cv2.cvtColor(cv2.imread(sorted(glob.glob("outputs/exp23/bank/test/*_lr.png"))[0]), cv2.COLOR_BGR2RGB)
 x = lr[:384, :720].astype(np.float32) / 255
 for label, resolver in (("builtin (no XNNPACK)", OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES), ("default (XNNPACK)", OpResolverType.AUTO)):
     it = Interpreter(model_path=i8p, experimental_preserve_all_tensors=True, experimental_op_resolver_type=resolver)
