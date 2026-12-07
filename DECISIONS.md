@@ -80,3 +80,38 @@ The tracked files were compared line by line with MangaJaNaiGUI, MangaJaNaiCLI a
 shared lines are TensorRT API idioms of one or two lines (`builder.create_builder_config()`,
 `builder.build_serialized_network(network, config)`, `config.add_optimization_profile(profile)`) in
 `hdfyer/digest/trt.py` and `experiments/exp19/`. That is the API used as documented, not copied code.
+
+## History rewrite, prepared locally (Phase A, 6 December 2026)
+
+This repository's history was rewritten with `git filter-repo`, in a fresh clone of the local working copy, so the
+unpushed commits are included. Nothing has been pushed yet: replacing the GitHub repository is Phase B and waits for
+Parth Rawat. The old history is kept in `~/hdfyer-archive/2026-12-06/` (mirrors of the GitHub repository and of the local
+working copy).
+
+- **Removed from every commit**: `tests/og.png` and `tests/upscaled.png` (a page and its upscale).
+  - The audit of every path ever added found no other page image, crop, CBZ, comparer, log or weights file.
+  - The other images in history are charts: the five in `assets/`, plus `vram_vs_pixels.png` and
+    `vram_vs_pixels_detailed.png`. Their only PNG text chunk names the plotting library.
+- **Replaced in file contents and commit messages**:
+  - Four series names became `series-x`.
+  - Machine paths and the local user name became `~`, `.`, `../HDFyer-Mobile` and `user`.
+  - The personal e-mail became the GitHub no-reply address.
+  - The word for where pages came from became "comic" / "CBZ".
+  - The rules live in a private file outside the repository, so the names are written nowhere here.
+- **Identity**: every author and committer is `Parth Rawat <63117288+Sidrawat11@users.noreply.github.com>`. That covers the
+  85 commits under the personal address, the 3 under the no-reply address, and the 3 committed by GitHub's web
+  interface.
+- **Verified over the full rewritten history** (90 commits, all branches and the tag):
+  - The scrub check found 0 series/source/personal-term hits, 0 personal paths and 0 e-mail addresses. Five
+    `@torch.no_grad()` decorators are flagged by the e-mail pattern; they are code, not addresses.
+  - Its remaining hits are expected for this repository: the project's own name, the word "manhwa", and the chart
+    images.
+  - gitleaks found no leaks.
+- **Final tree**: `main` is identical to the working copy's `main` before the rewrite (empty diff). This section was
+  then added as a new commit.
+  - On the `vastrun-port` branch, six files differ, all from the replacements: `.gitignore`, `README.md`,
+    `experiments/data/rebuild_datasets.py`, `experiments/exp21/README.md`, `experiments/exp21/pages.json` and
+    `experiments/run_exp06_split_vs_full.bat`.
+  - The old tag `pre-restructure` was rewritten too, but it will not be pushed.
+- **GitHub repository at the time**: public; 0 stars, 0 forks, 0 watchers, 0 open issues, 0 pull requests (ever), no
+  releases, one tag (`pre-restructure`).
