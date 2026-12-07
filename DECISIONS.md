@@ -25,14 +25,25 @@ pushes them.
 - **Where pages come from**: "downloaded by reader apps" became "CBZ comic archives". The reader-app integration item
   was removed from the roadmap.
 - **Credits**: 4x-UltraSharp and IllustrationJaNai V3 are credited with their authors, licences and official pages.
-  The model card gave IllustrationJaNai's licence as CC BY-NC 4.0. It now says CC BY-NC-SA 4.0, as Parth Rawat confirmed.
-  (The MangaJaNai repository's own `LICENSE` file reads CC BY-NC 4.0; Parth Rawat may want to double-check which applies to
-  the V3 release. Either way, the weights here are shared under the stricter CC BY-NC-SA 4.0.)
+  Each upstream credit states the licence its own page states (checked 6 December 2026, see "Upstream licences"
+  below): IllustrationJaNai V3, CC BY-NC 4.0; 4x-UltraSharp, CC BY-NC-SA 4.0. The weights here are CC BY-NC-SA 4.0,
+  which satisfies both.
 - **Clone URL**: `https://github.com/Sidrawat11/manwha-hdfyer.git` matches the GitHub remote, so it was kept.
 - **GitHub description** (not part of the repository; Parth Rawat changes it): it still says "custom FP16 RRDBNet inference
   engine", which describes the old Real-ESRGAN pipeline. Suggested replacement: "Desktop pipeline and training code
   for HDFyer, a small distilled 2x upscaler for comic and webtoon pages (CBZ in, CBZ out, NVIDIA GPU). On-device
   version: Sidrawat11/hdfyer". Command: `gh repo edit Sidrawat11/manwha-hdfyer --description "..."`.
+
+## Upstream licences (checked 6 December 2026)
+
+| Model | Where | What it states |
+|---|---|---|
+| IllustrationJaNai V3 (2x SPAN-S) | the author's repository, https://github.com/the-database/MangaJaNai/blob/main/LICENSE | "Attribution-NonCommercial 4.0 International" (CC BY-NC 4.0). The file read CC BY-NC-SA 4.0 when it was created (July 2023) and was changed to CC BY-NC 4.0 on 12 June 2024; the V3 release (https://github.com/the-database/MangaJaNai/releases/tag/3.0.0, November 2025) came after the change and its notes state no other licence. |
+| IllustrationJaNai V3 | OpenModelDB | No V3 entry. Its IllustrationJaNai entries are V1 models (CC-BY-NC-SA-4.0, from before the change). |
+| 4x-UltraSharp | the author's model page, https://huggingface.co/Kim2091/UltraSharp | "License: CC BY-NC-SA 4.0" (also its metadata, `cc-by-nc-sa-4.0`) |
+| 4x-UltraSharp | OpenModelDB, https://openmodeldb.info/models/4x-UltraSharp | CC-BY-NC-SA-4.0 |
+
+Neither states ND or an unclear licence.
 
 ## Cleaned in the current tree
 

@@ -222,7 +222,7 @@ python -m tests.run_all
 - **4x-UltraSharp** by Kim2091 ([official page](https://huggingface.co/Kim2091/UltraSharp)), CC BY-NC-SA 4.0: the
   teacher HDFyer was distilled toward.
 - **IllustrationJaNai V3** (2x SPAN-S) by the-database
-  ([official release](https://github.com/the-database/MangaJaNai/releases/tag/3.0.0)), CC BY-NC-SA 4.0: HDFyer's
+  ([official release](https://github.com/the-database/MangaJaNai/releases/tag/3.0.0)), CC BY-NC 4.0: HDFyer's
   starting weights.
 
 ## License

@@ -3,7 +3,8 @@
 Our own 2x upscalers, distilled from the production look (4x-UltraSharp, halved, before sharpening).
 Weights are not committed (*.pth is gitignored); this card is.
 
-Licence of the weights: CC BY-NC-SA 4.0 (non-commercial), inherited from the two models they come from. The code in
+Licence of the weights: CC BY-NC-SA 4.0 (non-commercial), which satisfies both upstream licences
+(IllustrationJaNai V3: CC BY-NC 4.0; 4x-UltraSharp: CC BY-NC-SA 4.0). The code in
 this repository is Apache-2.0; the weights are not covered by it.
 
 Naming: `hdfyer-2x-<size>-r<run>.pth`
@@ -13,7 +14,7 @@ Naming: `hdfyer-2x-<size>-r<run>.pth`
 
 ## hdfyer-2x-s-r2.pth  (current)
 - Architecture: SPAN S, 2x (load with spandrel, as experiments/exp16/distill.py load_model)
-- Initialised from: 2x_IllustrationJaNai_V3detail_SPAN_S_40k (IllustrationJaNai V3 by the-database, CC BY-NC-SA 4.0,
+- Initialised from: 2x_IllustrationJaNai_V3detail_SPAN_S_40k (IllustrationJaNai V3 by the-database, CC BY-NC 4.0,
   https://github.com/the-database/MangaJaNai/releases/tag/3.0.0)
 - Teacher: 4x-UltraSharp by Kim2091 (CC BY-NC-SA 4.0, https://huggingface.co/Kim2091/UltraSharp), strips stitched,
   Lanczos-halved to 2x, no sharpening
