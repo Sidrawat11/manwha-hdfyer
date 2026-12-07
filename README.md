@@ -14,8 +14,7 @@ trained it.
 - **Code**: Apache-2.0 (`LICENSE`). Releases published before the switch to Apache-2.0 were MIT and stay MIT.
 - **Model weights**: CC BY-NC-SA 4.0, non-commercial. The weights are not in this repository; see the
   [model card](models/hdfyer/README.md).
-- **Demo images**: there are none in this repository. The model repository's demo images are covered by its
-  `demo/ATTRIBUTION.md`.
+- **Demo images**: each under its own licence, listed in `demo/ATTRIBUTION.md`.
 
 ---
 
@@ -48,6 +47,58 @@ to its source file.
 **The trade-off, honestly.** The shipped model's sharper finish was chosen by eye. On closeness metrics, LPIPS
 included, the earlier unsharpened model scores higher. On soft painted art HDFyer is roughly level with bicubic
 upscaling; on grainy, textured art bicubic scores better.
+
+## Demo
+
+The same two openly licensed images as the model repository's demo, upscaled 2x here by the desktop pipeline as it
+ships: the distilled student (`hdfyer-2x-s-r2`) in TensorRT FP16, then the CPU finish and JPEG at quality 92. Both
+images were published at low resolution and have no high-resolution original, so they are compared with bicubic
+visually and with no-reference metrics.
+
+![Zen of Python comic crop: input, bicubic, desktop HDFyer](demo/figures/comic_zen_of_python_desktop.webp)
+"The Zen of Python illustrated" (17-panel strip) by Karlisson M. Bezerra (Hacktoon), licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/), via Wikimedia Commons
+(https://commons.wikimedia.org/wiki/File:The_Zen_of_Python_illustrated.png). Image published at low resolution,
+upscaled 2x.
+
+![Mascot Run sprite sheet crop: input, bicubic, desktop HDFyer](demo/figures/illustration_mascot_run_desktop.webp)
+"Crocodile Mascot Run (sprite-sheet promo art)" by bevouliin.com, CC0 1.0 (public domain dedication), via OpenGameArt
+(https://opengameart.org/content/bevouliin-free-game-sprites-crocodile-mascot-running-and-jumping-boy-game-character).
+Image published at low resolution, upscaled 2x.
+
+No-reference estimates (MUSIQ: higher is better; NIQE: lower is better; pyiqa 0.1.17). They estimate how natural an
+image looks, not whether its detail is right:
+
+| Image | MUSIQ bicubic | MUSIQ desktop HDFyer | NIQE bicubic | NIQE desktop HDFyer |
+|---|---|---|---|---|
+| Zen of Python (700 × 2400) | **37.4** | 24.5 | 11.0 | **10.1** |
+| Mascot Run (800 × 800) | 56.0 | **70.4** | **9.9** | 12.4 |
+
+Each metric picks bicubic once. By eye, HDFyer's lettering and outlines are the crisper ones in both figures.
+
+### Experiment
+
+![Line-art experiment crop: reference, 2x-downscaled input, bicubic, desktop HDFyer](demo/figures/experiment_space_lineart.webp)
+Experiment: a public-domain NASA image (NASA, Apollo 17 crew: "View of the Earth seen by the Apollo 17 crew traveling
+toward the moon", AS17-148-22727) converted to line art with XDoG, the extended difference of Gaussians (script:
+`demo/tools/make_lineart.py`), downscaled 2x, then upscaled. Openly licensed comic art that permits AI processing is
+scarce, so this tests line work on an input that can be shared freely. It is a synthetic input, not a real comic page.
+The line-art reference, the downscaled input and both outputs are dedicated to the public domain (CC0 1.0); the
+original photograph: NASA.
+
+This input has a full-resolution reference (the 1,600-px line art), so it gets the full protocol: shrunk 2x by area
+averaging, upscaled back, and compared with the reference (PSNR on RGB, SSIM on grey, LPIPS with AlexNet: lower is
+better).
+
+| Method | PSNR (dB) | SSIM | LPIPS ↓ |
+|---|---|---|---|
+| Bicubic | 21.31 | 0.951 | 0.083 |
+| Desktop HDFyer | **22.49** | **0.963** | **0.046** |
+
+What it looks like: HDFyer's strokes are solid black on clean white, like the reference, where bicubic's are grey and
+soft. The fine texture is redrawn rather than recovered, though: many small strokes come out fused or reshaped into
+blobs that differ from the reference's, and the smallest specks disappear. The photograph has no stars, so star
+handling was not tested.
 
 ---
 

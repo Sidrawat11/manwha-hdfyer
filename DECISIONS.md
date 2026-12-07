@@ -148,3 +148,65 @@ The author is Parth Rawat.
 - **How**: `git filter-repo`, then `main` was force-pushed.
 - **Backups**: the history before this change is in `~/hdfyer-archive/2026-12-06-before-name-change/`.
 - **Scrub check**: the name was removed from its private personal-term list.
+
+## Demo figures (6 December 2026)
+
+### Real comparisons
+- **Inputs**: the two showcase images already cleared for the model repository: "The Zen of Python illustrated"
+  (CC BY 4.0) and the Mascot Run promo art (CC0).
+  - Attribution lines are copied from that repository's `demo/ATTRIBUTION.md`; no new licence research was done.
+  - Both files match the SHA-256 in their download sidecars.
+- **Desktop run**: `demo/tools/upscale_desktop.py` packs the images into one temporary CBZ and runs
+  `hdfyer.pipeline.process_all` on it, as `main.py` does.
+  - **Model**: the distilled student `models/hdfyer/hdfyer-2x-s-r2.pth` (sha256 6f5b223f…). It is the student before
+    QAT; the on-device model is its QAT INT8 successor.
+  - **Backend**: TensorRT FP16 on an RTX 4060 laptop GPU, 512-row strips. "Fallbacks: none. Every strip ran on trt."
+  - **Output**: the CPU finish (edge-masked sharpen, near-black cleanup), then JPEG quality 92 inside the CBZ.
+  - **Bicubic**: OpenCV `INTER_CUBIC` on the same OpenCV decode.
+- **Scores**: pyiqa 0.1.17 MUSIQ and NIQE on torch 2.15.0+cpu, the same as the model repository, using its
+  `demo/tools/score.py`.
+  - The bicubic scores reproduce that repository's `demo/scores.csv` exactly (Zen of Python 37.387 / 10.962, Mascot
+    Run 55.948 / 9.902), which confirms the setup matches.
+- **Figures**: the same crops as the model repository's figures; WebP made by Pillow, with no EXIF, XMP or ICC data.
+
+### Experiment
+- **Image**: "View of the Earth seen by the Apollo 17 crew traveling toward the moon", NASA ID AS17-148-22727.
+  - Page: https://images.nasa.gov/details/as17-148-22727. File:
+    https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~orig.jpg (4579 × 4579, sha256 cb4c3d2d…).
+  - **Public domain evidence**:
+    - NASA's metadata gives Johnson Space Center as the centre and the Apollo 17 crew (NASA astronauts) as the
+      photographers. No third-party or copyright owner is marked, and no ESA involvement.
+    - NASA's media usage guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/) say NASA content
+      "generally [is] not subject to copyright in the United States", that third-party material is marked with its
+      copyright holder, and that "NASA should be acknowledged as the source of the material".
+  - **Credit line used**: "NASA, Apollo 17 crew".
+  - **Why this image**: a planet limb, cloud swirls and coastlines give strong structure. Hubble images were avoided
+    because they are joint NASA/ESA work.
+- **Line art**: `demo/tools/make_lineart.py` (OpenCV only).
+  - Method: XDoG in its tau form on the grey image resized to 1,600 px wide (`INTER_AREA`).
+  - Parameters: sigma 1.2, k 1.6, tau 0.985, eps 0.0, phi 100.
+  - The parameters were chosen once, and the reference was looked at only to confirm it reads as line art, before
+    anything was upscaled. They were not changed afterwards.
+- **Protocol**:
+  - The reference (1600 × 1600) was shrunk 2x with `INTER_AREA` (800 × 800), then upscaled 2x with bicubic and with
+    the desktop pipeline (as above).
+  - Scored with `demo/tools/score_fullref.py`, the factsheet's settings: PSNR on RGB; SSIM on grey with an 11-px
+    Gaussian, sigma 1.5; LPIPS AlexNet, lpips 0.1.4, in 1024-row bands.
+- **Licence**: the line art, the downscaled input, both outputs and the figure are CC0 1.0, with the NASA credit
+  kept.
+
+### Number-to-source map (README "Demo")
+
+| Number | Source |
+|---|---|
+| MUSIQ 37.4 / 24.5, NIQE 11.0 / 10.1 (Zen of Python, bicubic / desktop HDFyer) | measured in this task: `score.py` output 37.387 / 24.458, 10.962 / 10.054 |
+| MUSIQ 56.0 / 70.4, NIQE 9.9 / 12.4 (Mascot Run) | measured in this task: 55.948 / 70.358, 9.902 / 12.391 |
+| 700 × 2400, 800 × 800 | the input files |
+| PSNR 21.31 / 22.49 dB, SSIM 0.951 / 0.963, LPIPS 0.083 / 0.046 (bicubic / desktop HDFyer) | measured in this task: `score_fullref.py` output 21.3147 / 22.4895, 0.95072 / 0.9632, 0.08339 / 0.04571 |
+| 1,600 px, 2x, quality 92, AS17-148-22727 | `make_lineart.py`, the protocol, `hdfyer/pipeline.py`, NASA's page |
+
+The working files (inputs, outputs, scores) are in `outputs/demo_desktop/` (gitignored, local only).
+
+### Commit identity
+The standing rules in the brief said "Sid", but Parth Rawat said on 6 December 2026 that everything public names him
+as Parth Rawat. So this commit is `Parth Rawat <63117288+Sidrawat11@users.noreply.github.com>`.
