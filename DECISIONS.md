@@ -138,3 +138,13 @@ working copy).
   only this repository's expected hits (its own name, the word "manhwa", the chart images). It refused a staged file
   with a personal path in a test clone.
 - **This section** was committed from a separate clone, so the working copy's files were not touched.
+
+## The author's name (6 December 2026)
+
+The author is Parth Rawat.
+- **Files and history**: every "Sid" in the files and in the history was replaced with "Parth Rawat".
+- **Commit identity**: every commit's author and committer is now
+  `Parth Rawat <63117288+Sidrawat11@users.noreply.github.com>`. The e-mail address stays the GitHub no-reply one.
+- **How**: `git filter-repo`, then `main` was force-pushed.
+- **Backups**: the history before this change is in `~/hdfyer-archive/2026-12-06-before-name-change/`.
+- **Scrub check**: the name was removed from its private personal-term list.
