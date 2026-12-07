@@ -115,3 +115,26 @@ working copy).
   - The old tag `pre-restructure` was rewritten too, but it will not be pushed.
 - **GitHub repository at the time**: public; 0 stars, 0 forks, 0 watchers, 0 open issues, 0 pull requests (ever), no
   releases, one tag (`pre-restructure`).
+
+## Phase B (6 December 2026, after Parth Rawat's "go B")
+
+- **Forks**: 0, checked again just before deleting.
+- **Repository replaced**: the GitHub repository was deleted and recreated, **private**, under the same name. Only the
+  rewritten `main` was pushed.
+  - `vastrun-port` is already contained in `main`, so nothing depends on it. It stays only in the local rewritten
+    mirror.
+  - No tags were pushed.
+- **Description and topics**: the description is the replacement suggested above, with no Real-ESRGAN wording.
+  Topics: super-resolution, image-upscaling, knowledge-distillation, tensorrt, pytorch, comics.
+- **Local working copy**: only its `.git` was replaced, because the folder also holds the data, outputs, models and
+  venv.
+  - The old `.git` is in `~/hdfyer-archive/2026-12-06/ManwhaHDFyer.git-old` and can no longer be pushed from here.
+  - The new `.git` is a clone of the new repository. `core.filemode=false` and `core.ignorecase=true` were carried
+    over, as before.
+  - Before the swap: branch `main`, clean, no untracked files.
+  - After the swap: only `DECISIONS.md` differs from the new HEAD. It lacks the rewrite section added after the
+    rewrite. It was left as it is.
+- **Pre-commit hook** in the new `.git`: runs the scrub check (checker and blocklist outside the repository). It allows
+  only this repository's expected hits (its own name, the word "manhwa", the chart images). It refused a staged file
+  with a personal path in a test clone.
+- **This section** was committed from a separate clone, so the working copy's files were not touched.
